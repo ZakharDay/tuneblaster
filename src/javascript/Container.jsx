@@ -91,11 +91,12 @@ export default class Container extends Component {
       b.settings.effects.forEach((effectClassName) => {
         const effectId = generateHash()
         const effectPresetSettings = presetSettings[effectClassName]
-        this.createToneNode(effectClassName, effectId, effectPresetSettings)
+        this.createEffectNode(effectClassName, effectId, effectPresetSettings)
         effectIds.push(effectId)
       })
 
       bus.effectIds = effectIds
+      bus.enabledEffects = this.getEnabledEffects(b.settings.effects, presetSettings)
       busses.push(bus)
     })
 
@@ -130,11 +131,12 @@ export default class Container extends Component {
       c.settings.effects.forEach((effectClassName) => {
         const effectId = generateHash()
         const effectPresetSettings = presetSettings[effectClassName]
-        this.createToneNode(effectClassName, effectId, effectPresetSettings)
+        this.createEffectNode(effectClassName, effectId, effectPresetSettings)
         effectIds.push(effectId)
       })
 
       chain.effectIds = effectIds
+      chain.enabledEffects = this.getEnabledEffects(c.settings.effects, presetSettings)
       chains.push(chain)
     })
 
@@ -180,6 +182,35 @@ export default class Container extends Component {
       nodes[loopNodeId] = this.createLoopNode(instrumentNode, sequenceSettings)
       instrument.loopNodeId = loopNodeId
     })
+  }
+
+  isEffectEnabled = (effectPreset) => {
+    return effectPreset.enabled !== false
+  }
+
+  getEnabledEffects = (effectClassNames, presetSettings) => {
+    return effectClassNames.map((effectClassName) =>
+      this.isEffectEnabled(presetSettings[effectClassName])
+    )
+  }
+
+  // Disabled effect stays in the chain but is fully dry (wet = 0).
+  // The preset's wet is kept in settings and restored when it's switched on.
+  createEffectNode = (effectClassName, effectId, effectPreset) => {
+    const { enabled, ...settings } = effectPreset
+    this.createToneNode(effectClassName, effectId, settings)
+
+    if (!this.isEffectEnabled(effectPreset)) {
+      nodes[effectId].wet.value = 0
+    }
+  }
+
+  applyEffectPreset = (effectNode, effectPreset) => {
+    this.changeNodeSettings(effectNode.name, effectNode, effectPreset)
+
+    if (!this.isEffectEnabled(effectPreset)) {
+      effectNode.wet.value = 0
+    }
   }
 
   createToneNode = (type, id, settings) => {
@@ -403,8 +434,13 @@ export default class Container extends Component {
     chain.effectIds.forEach((effectId, i) => {
       const effectNode = nodes[effectId]
       const effectPreset = chain.presets[presetIndex][effectNode.name]
-      this.changeNodeSettings(effectNode.name, effectNode, effectPreset)
+      this.applyEffectPreset(effectNode, effectPreset)
     })
+
+    chain.enabledEffects = this.getEnabledEffects(
+      chain.settings.effects,
+      chain.presets[presetIndex]
+    )
 
     this.setState({
       instruments,
@@ -570,6 +606,30 @@ export default class Container extends Component {
     })
   }
 
+  handleEffectToggle = (groupsName, groupId, effectIndex) => {
+    const groups = structuredClone(this.state[groupsName])
+    const group = groups.find((g) => g.id === groupId)
+    const enabled = !group.enabledEffects[effectIndex]
+    const effectClassName = group.settings.effects[effectIndex]
+    const effectPreset = group.presets[group.settings.preset][effectClassName]
+    const effectNode = nodes[group.effectIds[effectIndex]]
+
+    group.enabledEffects[effectIndex] = enabled
+    effectNode.wet.rampTo(enabled ? effectPreset.wet : 0, 0.01)
+
+    this.setState({
+      [groupsName]: groups
+    })
+  }
+
+  handleChainEffectToggle = (chainId, effectIndex) => {
+    this.handleEffectToggle('chains', chainId, effectIndex)
+  }
+
+  handleBusEffectToggle = (busId, effectIndex) => {
+    this.handleEffectToggle('busses', busId, effectIndex)
+  }
+
   handleChannelVolumeChange = (id, property, value) => {
     const channels = structuredClone(this.state.channels)
 
@@ -624,11 +684,23 @@ export default class Container extends Component {
     })
 
     chains.forEach((chain, i) => {
-      chainColumns.push(<ChainColumn chain={chain} key={i} />)
+      chainColumns.push(
+        <ChainColumn
+          chain={chain}
+          handleEffectToggle={this.handleChainEffectToggle}
+          key={i}
+        />
+      )
     })
 
     busses.forEach((bus, i) => {
-      busColumns.push(<BusColumn bus={bus} key={i} />)
+      busColumns.push(
+        <BusColumn
+          bus={bus}
+          handleEffectToggle={this.handleBusEffectToggle}
+          key={i}
+        />
+      )
     })
 
     channels.forEach((channel, i) => {

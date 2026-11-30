@@ -1,10 +1,16 @@
 import React, { PureComponent } from 'react'
 
 import ColumnName from './ColumnName.jsx'
+import SC_ToggleButton from './SC_ToggleButton.jsx'
 
 export default class ChainColumn extends PureComponent {
   constructor(props) {
     super(props)
+  }
+
+  handleEffectToggle = (effectIndex) => {
+    const { chain, handleEffectToggle } = this.props
+    handleEffectToggle(chain.id, effectIndex)
   }
 
   render() {
@@ -13,9 +19,12 @@ export default class ChainColumn extends PureComponent {
 
     chain.settings.effects.forEach((effect, i) => {
       effectElements.push(
-        <div className="ColumnRow" key={i}>
-          {effect}
-        </div>
+        <SC_ToggleButton
+          text={effect}
+          isOn={chain.enabledEffects[i]}
+          handleClick={() => this.handleEffectToggle(i)}
+          key={i}
+        />
       )
     })
 

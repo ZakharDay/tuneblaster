@@ -1,6 +1,7 @@
 // Copy of zakharday.js adapted to the fixed effect chains.
-// Before the fix only the last effect of every chain/bus was wired in,
-// so every other effect here has wet: 0 to keep the original sound.
+// Before the fix only the last effect of every chain/bus was wired in.
+// Every other effect is marked enabled: false to keep the original sound;
+// its wet stays as designed and is used once the effect is switched on.
 
 const props = {
   instruments: [
@@ -880,6 +881,7 @@ const props = {
       presets: [
         {
           Distortion: {
+            enabled: false,
             wet: 0,
             distortion: 0,
             oversample: '4x'
@@ -891,7 +893,8 @@ const props = {
         },
         {
           Distortion: {
-            wet: 0,
+            enabled: false,
+            wet: 0.4,
             distortion: 0,
             oversample: '4x'
           },
@@ -902,7 +905,8 @@ const props = {
         },
         {
           Distortion: {
-            wet: 0,
+            enabled: false,
+            wet: 0.4,
             distortion: 0,
             oversample: '4x'
           },
@@ -923,7 +927,8 @@ const props = {
       presets: [
         {
           Chorus: {
-            wet: 0,
+            enabled: false,
+            wet: 0.6,
             type: 'square',
             frequency: 4,
             delayTime: 0.3,
@@ -931,7 +936,8 @@ const props = {
             spread: 180
           },
           Tremolo: {
-            wet: 0,
+            enabled: false,
+            wet: 0.6,
             frequency: 10,
             type: 'square',
             depth: 0.5,
@@ -945,7 +951,8 @@ const props = {
         },
         {
           Chorus: {
-            wet: 0,
+            enabled: false,
+            wet: 0.6,
             type: 'square',
             frequency: 4,
             delayTime: 0.3,
@@ -953,7 +960,8 @@ const props = {
             spread: 180
           },
           Tremolo: {
-            wet: 0,
+            enabled: false,
+            wet: 0.6,
             frequency: 40,
             type: 'square',
             depth: 0.9,
@@ -967,7 +975,8 @@ const props = {
         },
         {
           Chorus: {
-            wet: 0,
+            enabled: false,
+            wet: 1,
             type: 'square',
             frequency: 600,
             delayTime: 60,
@@ -975,7 +984,8 @@ const props = {
             spread: 180
           },
           Tremolo: {
-            wet: 0,
+            enabled: false,
+            wet: 1,
             frequency: 600,
             type: 'triangle',
             depth: 0.9,
@@ -1025,7 +1035,8 @@ const props = {
       presets: [
         {
           PingPongDelay: {
-            wet: 0,
+            enabled: false,
+            wet: 0.6,
             delayTime: 1,
             maxDelayTime: 4
           },
@@ -1037,7 +1048,8 @@ const props = {
         },
         {
           PingPongDelay: {
-            wet: 0,
+            enabled: false,
+            wet: 0.2,
             delayTime: 0.6,
             maxDelayTime: 1
           },
