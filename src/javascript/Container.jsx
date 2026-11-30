@@ -277,8 +277,24 @@ export default class Container extends Component {
     return loopNode
   }
 
+  connectEffectsInSeries = (effectIds) => {
+    effectIds.forEach((effectId, i) => {
+      if (i + 1 < effectIds.length) {
+        nodes[effectId].connect(nodes[effectIds[i + 1]])
+      }
+    })
+  }
+
   connectNodes = () => {
     return new Promise((resolve, reject) => {
+      this.state.chains.forEach((chain) => {
+        this.connectEffectsInSeries(chain.effectIds)
+      })
+
+      this.state.busses.forEach((bus) => {
+        this.connectEffectsInSeries(bus.effectIds)
+      })
+
       connections.forEach((connection, i) => {
         let outputNode
         let inputNode
@@ -304,37 +320,13 @@ export default class Container extends Component {
         } else if (connection.to.type === 'Chain') {
           this.state.chains.forEach((chain, i) => {
             if (chain.id === connection.to.id) {
-              if (chain.effectIds.length > 1) {
-                chain.effectIds.forEach((effectId, i) => {
-                  if (i + 1 < length) {
-                    const effectOutputNode = nodes[effectId]
-                    const effectInputNode = nodes[chain.effectIds[i + 1]]
-                    effectOutputNode.connect(effectInputNode)
-                  } else {
-                    inputNode = nodes[effectId]
-                  }
-                })
-              } else {
-                inputNode = nodes[chain.effectIds[0]]
-              }
+              inputNode = nodes[chain.effectIds[0]]
             }
           })
         } else if (connection.to.type === 'Bus') {
           this.state.busses.forEach((bus, i) => {
             if (bus.id === connection.to.id) {
-              if (bus.effectIds.length > 1) {
-                bus.effectIds.forEach((effectId, i) => {
-                  if (i + 1 < length) {
-                    const effectOutputNode = nodes[effectId]
-                    const effectInputNode = nodes[bus.effectIds[i + 1]]
-                    effectOutputNode.connect(effectInputNode)
-                  } else {
-                    inputNode = nodes[effectId]
-                  }
-                })
-              } else {
-                inputNode = nodes[bus.effectIds[0]]
-              }
+              inputNode = nodes[bus.effectIds[0]]
             }
           })
         }
