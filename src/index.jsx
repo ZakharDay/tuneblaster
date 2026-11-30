@@ -3,7 +3,7 @@ import './index.css'
 import React from 'react'
 import ReactDOM from 'react-dom'
 
-import { props } from './javascript/settings/zakharday.js'
+import { props } from './javascript/settings/development.js'
 
 import Container from './javascript/Container.jsx'
 
